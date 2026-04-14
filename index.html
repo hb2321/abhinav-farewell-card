@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Farewell Abhinav</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f5f0; font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; }
+  :root {
+    --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    --color-text-secondary: #666;
+    --color-border-secondary: rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const MESSAGES = [
+  { from: "Shobha Diwakar", text: "Thank you for all your contributions Abhinav. I truly appreciate how much knowledge, rigor and innovation you brought to the formats space, and your collaborative approach to problem solving. It was a pleasure working with you, and I wish you all the best in your future!", emoji: "🌟" },
+  { from: "Yang Gao", text: "Thank you Abhinav for all your contributions at Snap and insights you brought here! I enjoyed us working together and have learned a lot. We'll miss you!", emoji: "🌟" },
+  { from: "Mary Haile", text: "Thank you for hiring me, Abhinav! Even though we had little time together, I really valued your exceptional experimentation knowledge, your kindness, and your genuine investment in your team's success. Wish we had more time, but excited for your next chapter!", emoji: "🌸" },
+  { from: "Kostia Dombrovsky", text: "It was great working with you, Abhinav, on all the features we launched in 2025! I really appreciated the opportunity to learn so much from you. Wishing you all the best in your next adventure!", emoji: "🎋" },
+  { from: "Zhimin Wang", text: "Thank you Abhinav! It has been an amazing year working with you and learning from you. Your knowledge and product sense is truly inspiring and remarkable! Wish you continued your magic in your next chapter!", emoji: "✨" },
+  { from: "Tong Wang", text: "It has been a pleasure working with you Abhinav! Wish you all the best in your next adventure!", emoji: "🎐" },
+  { from: "JJ Liu", text: "Thanks for your great support to our engineers! I really like that you are focused on our goal! Wish you all the best and please keep in touch!", emoji: "🎴" },
+  { from: "Pete Horgan", text: "Abhinav, you truly transformed the formats team into the SnapAV engine for Snapchat. You balanced high level strategy and in the weeds feature launches. We will miss you dearly and wish you all the best!", emoji: "⛩️" },
+  { from: "Ian Schultz", text: "Abhinav, you have been a wonderful partner and a pleasure to work with throughout our time together at Snap. I wish you great success going forward and hope our paths cross again!", emoji: "🌊" },
+  { from: "Ivy Wu", text: "Hi Abhinav, thank you for all the guidance and support. I also appreciate the travel stories and book recommendations — which made our time together even more memorable. Best of luck in your next adventure!", emoji: "📚" },
+  { from: "Amber Liu", text: "It has been an absolute pleasure working with you over this past year, Abhinav! You will be missed — wishing you nothing but the best in your next chapter!", emoji: "🍡" },
+  { from: "Li Zhou", text: "It has been a genuine pleasure working with you, Abhinav. You were a fantastic manager and mentor, and I truly valued our time collaborating to deliver impactful products. All the very best in your next chapter!", emoji: "🎑" },
+  { from: "Helen Bao", text: "Thank you for your guidance and mentorship over the last year. I'm so grateful not only for the support in driving massive app format impact with the team but also for all of the parenting advice as well (with raising Ollie it's common to hear the phrase \"Abhinav was right!\" in our household). I appreciate your model of leading through high impact but also high kindness. You'll be missed - hope to stay in touch!", emoji: "💛" },
+  { from: "Robert Wei", text: "Thanks for everything, Abhinav. I really appreciated the chance to work with you and learn from you. Wishing you continued success and happiness ahead!", emoji: "🌿" },
+];
+
+const COLS = 4, ROWS = 4, TOTAL = COLS * ROWS;
+
+// Shuffled order in which SLOTS are revealed — but each slot always shows its own correct image fragment
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+const GHIBLI = "data:image/svg+xml," + encodeURIComponent([
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">',
+  '<rect width="400" height="300" fill="#7ec8e3"/>',
+  '<ellipse cx="200" cy="60" rx="180" ry="90" fill="#b8dff0"/>',
+  '<circle cx="80" cy="55" r="28" fill="#fff" opacity=".85"/>',
+  '<circle cx="108" cy="48" r="22" fill="#fff" opacity=".85"/>',
+  '<circle cx="60" cy="52" r="18" fill="#fff" opacity=".8"/>',
+  '<circle cx="290" cy="45" r="22" fill="#fff" opacity=".8"/>',
+  '<circle cx="315" cy="38" r="18" fill="#fff" opacity=".85"/>',
+  '<circle cx="270" cy="50" r="16" fill="#fff" opacity=".75"/>',
+  '<circle cx="185" cy="28" r="16" fill="#fff" opacity=".65"/>',
+  '<circle cx="205" cy="22" r="14" fill="#fff" opacity=".6"/>',
+  '<ellipse cx="200" cy="220" rx="210" ry="100" fill="#5a9e4a"/>',
+  '<ellipse cx="200" cy="245" rx="210" ry="80" fill="#4a8e3a"/>',
+  '<path d="M0 210 Q50 190 100 205 Q150 218 200 200 Q250 182 300 200 Q350 215 400 205 L400 300 L0 300Z" fill="#3d7a30"/>',
+  '<path d="M0 242 Q60 226 120 239 Q180 251 240 236 Q300 221 360 239 Q385 246 400 241 L400 300 L0 300Z" fill="#2d6020"/>',
+  '<ellipse cx="200" cy="185" rx="70" ry="55" fill="#2a5e1a"/>',
+  '<ellipse cx="200" cy="168" rx="55" ry="45" fill="#3a7228"/>',
+  '<ellipse cx="185" cy="153" rx="42" ry="38" fill="#4a8830"/>',
+  '<ellipse cx="212" cy="146" rx="48" ry="42" fill="#3e7c28"/>',
+  '<ellipse cx="197" cy="138" rx="38" ry="34" fill="#52962e"/>',
+  '<rect x="196" y="210" width="8" height="40" fill="#5a3820" rx="2"/>',
+  '<ellipse cx="130" cy="215" rx="32" ry="25" fill="#2a5e1a"/>',
+  '<ellipse cx="130" cy="204" rx="26" ry="22" fill="#3a7228"/>',
+  '<rect x="127" y="228" width="6" height="22" fill="#5a3820" rx="1"/>',
+  '<ellipse cx="300" cy="220" rx="28" ry="22" fill="#2a5e1a"/>',
+  '<ellipse cx="300" cy="209" rx="22" ry="18" fill="#3a7228"/>',
+  '<rect x="297" y="230" width="6" height="20" fill="#5a3820" rx="1"/>',
+  '<path d="M0 265 Q100 255 200 262 Q300 268 400 260 L400 300 L0 300Z" fill="#1a4a10"/>',
+  '<circle cx="310" cy="58" r="32" fill="#f9d84a" opacity=".92"/>',
+  '<circle cx="310" cy="58" r="28" fill="#fde97a" opacity=".7"/>',
+  '</svg>'
+].join(""));
+
+function SnapGhost(props) {
+  var s = props.size || 22;
+  return React.createElement("svg", { width: s, height: s, viewBox: "0 0 100 100", fill: "none" },
+    React.createElement("path", {
+      d: "M 20.19 52.53 L 19.18 51.52 L 15.14 49.49 L 14.13 48.48 L 12.11 46.46 L 11.09 44.44 L 10.08 42.42 L 10.08 40.4 L 11.09 38.38 L 12.11 36.36 L 14.13 34.34 L 16.15 33.33 L 18.17 33.33 L 20.19 33.33 L 22.21 32.32 L 22.21 30.29 L 22.21 28.27 L 22.21 26.25 L 22.21 24.23 L 22.21 22.21 L 23.22 20.19 L 24.23 18.17 L 24.23 16.15 L 26.25 14.13 L 27.26 12.11 L 29.28 10.08 L 31.31 8.06 L 33.33 6.04 L 35.35 5.03 L 37.37 4.02 L 39.39 3.01 L 41.41 3.01 L 43.43 2.0 L 45.45 2.0 L 47.47 2.0 L 49.49 2.0 L 51.52 2.0 L 53.54 2.0 L 55.56 2.0 L 57.58 3.01 L 59.6 3.01 L 61.62 4.02 L 63.64 5.03 L 65.66 6.04 L 67.68 7.05 L 69.71 9.07 L 71.73 11.09 L 73.75 13.12 L 74.76 15.14 L 75.77 17.16 L 76.78 19.18 L 76.78 21.2 L 77.79 23.22 L 77.79 25.24 L 77.79 27.26 L 78.8 29.28 L 78.8 31.31 L 78.8 33.33 L 80.82 33.33 L 82.84 33.33 L 84.86 34.34 L 86.88 35.35 L 87.89 36.36 L 89.92 38.38 L 89.92 40.4 L 89.92 42.42 L 88.91 44.44 L 87.89 46.46 L 85.87 48.48 L 82.84 50.51 L 81.83 51.52 L 79.81 53.54 L 80.82 55.56 L 81.83 57.58 L 83.85 59.6 L 85.87 61.62 L 87.89 63.64 L 90.93 65.66 L 92.95 66.67 L 94.97 67.68 L 95.98 68.69 L 98.0 70.72 L 98.0 72.74 L 98.0 74.76 L 96.99 76.78 L 94.97 78.8 L 92.95 79.81 L 90.93 80.82 L 88.91 81.83 L 86.88 81.83 L 85.87 83.85 L 84.86 85.87 L 82.84 86.88 L 80.82 87.89 L 78.8 88.91 L 76.78 88.91 L 74.76 88.91 L 72.74 88.91 L 70.72 88.91 L 68.69 89.92 L 66.67 90.93 L 64.65 91.94 L 62.63 92.95 L 60.61 93.96 L 58.59 94.97 L 56.57 95.98 L 54.55 95.98 L 52.53 95.98 L 50.51 95.98 L 48.48 95.98 L 46.46 95.98 L 44.44 95.98 L 42.42 94.97 L 40.4 94.97 L 38.38 93.96 L 36.36 92.95 L 34.34 91.94 L 32.32 89.92 L 30.29 89.92 L 28.27 88.91 L 26.25 88.91 L 24.23 88.91 L 22.21 88.91 L 20.19 87.89 L 18.17 87.89 L 16.15 86.88 L 15.14 84.86 L 14.13 82.84 L 12.11 81.83 L 10.08 80.82 L 8.06 79.81 L 6.04 78.8 L 4.02 77.79 L 2.0 75.77 L 2.0 73.75 L 2.0 71.73 L 3.01 69.71 L 6.04 67.68 L 8.06 66.67 L 10.08 65.66 L 11.09 64.65 L 14.13 62.63 L 15.14 61.62 L 16.15 59.6 L 18.17 57.58 L 19.18 55.56 L 20.19 53.54 Z",
+      fill: "white", stroke: "black", strokeWidth: "1.5", strokeLinejoin: "round", strokeLinecap: "round"
+    })
+  );
+}
+
+function FarewellCard() {
+  // revealOrder = shuffled list of slot indices, revealed one per tap
+  var revealOrder = useState(function() { return shuffle(Array.from({ length: TOTAL }, function(_, i) { return i; })); })[0];
+  // revealedCount: how many slots have been revealed so far
+  var [revealedCount, setRevealedCount] = useState(0);
+  // revealedSet: set of slot indices that are now visible
+  var [revealedSet, setRevealedSet] = useState(new Set());
+  var [selectedMsg, setSelectedMsg] = useState(null);
+  var [particles, setParticles] = useState([]);
+  var [complete, setComplete] = useState(false);
+  var [phase, setPhase] = useState("photo");
+  var [teamPhoto, setTeamPhoto] = useState(null);
+
+  useEffect(function() {
+    if (revealedCount === TOTAL) setTimeout(function() { setComplete(true); }, 500);
+  }, [revealedCount]);
+
+  var PUZZLE_IMG = teamPhoto || GHIBLI;
+
+  // background-position for slot i: shows the i-th tile of the image in correct order
+  function bgPos(slotIdx) {
+    var col = slotIdx % COLS;
+    var row = Math.floor(slotIdx / COLS);
+    var bx = (col / (COLS - 1)) * 100;
+    var by = (row / (ROWS - 1)) * 100;
+    return bx.toFixed(1) + "% " + by.toFixed(1) + "%";
+  }
+
+  function spawnParticles(x, y) {
+    var cols = ["#f9c8d0","#FFFC00","#c8e6f9","#f9e8c8","#e8c8f9","#b8f0c8"];
+    var p = Array.from({ length: 14 }, function(_, i) {
+      return { id: Date.now()+i, x:x, y:y, dx:(Math.random()-.5)*130, dy:-(Math.random()*90+30), color:cols[Math.floor(Math.random()*cols.length)], size:Math.random()*6+3 };
+    });
+    setParticles(function(prev) { return prev.concat(p); });
+    setTimeout(function() { setParticles(function(prev) { return prev.filter(function(q) { return !p.some(function(pp) { return pp.id===q.id; }); }); }); }, 1000);
+  }
+
+  function handleSlotClick(slotIdx, e) {
+    // Only allow clicking the next slot in reveal order
+    var nextSlot = revealOrder[revealedCount];
+    if (slotIdx !== nextSlot) return;
+    if (revealedSet.has(slotIdx)) return;
+
+    var rect = e.currentTarget.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    var newSet = new Set(revealedSet);
+    newSet.add(slotIdx);
+    setRevealedSet(newSet);
+    setRevealedCount(function(c) { return c + 1; });
+    // show message tied to this slot
+    setSelectedMsg(MESSAGES[slotIdx % MESSAGES.length]);
+  }
+
+  function handleFile(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function(ev) { setTeamPhoto(ev.target.result); };
+    r.readAsDataURL(file);
+  }
+
+  var nextSlot = revealedCount < TOTAL ? revealOrder[revealedCount] : null;
+  var pieceW = 100 / COLS, pieceH = 100 / ROWS;
+
+  return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"1.5rem 0",fontFamily:"'Montserrat',-apple-system,sans-serif",gap:14}}>
+      <style>{`
+        @keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes popIn{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+        @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,252,0,0.5)}50%{box-shadow:0 0 0 5px rgba(255,252,0,0)}}
+        @keyframes completePop{0%{transform:scale(0.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+        .slot-next:hover{background:rgba(255,252,0,0.12)!important;border-color:rgba(255,252,0,0.6)!important;}
+      `}</style>
+
+      {particles.map(function(p) {
+        return <div key={p.id} style={{position:"fixed",left:p.x,top:p.y,width:p.size,height:p.size,borderRadius:"50%",background:p.color,pointerEvents:"none",zIndex:9999,animation:"burst 1s ease-out forwards","--dx":p.dx+"px","--dy":p.dy+"px"}}/>;
+      })}
+
+      <div style={{width:320,background:"#111",borderRadius:46,boxShadow:"0 0 0 1px #2a2a2a,0 0 0 3px #111,0 0 0 4px #333,0 24px 60px rgba(0,0,0,0.6)",overflow:"hidden",position:"relative"}}>
+        {/* Status bar */}
+        <div style={{background:"#000",padding:"14px 20px 6px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <span style={{color:"#fff",fontSize:13,fontWeight:600}}>11:04</span>
+          <div style={{width:90,height:22,background:"#000",borderRadius:11,border:"1px solid #222"}}/>
+          <div style={{display:"flex",gap:5,alignItems:"center"}}>
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="white"><rect x="0" y="3" width="3" height="7" rx="1"/><rect x="4" y="2" width="3" height="8" rx="1"/><rect x="8" y="0" width="3" height="10" rx="1"/><rect x="12" y="0" width="2" height="10" rx="1" opacity="0.3"/></svg>
+            <div style={{width:22,height:11,border:"1.5px solid #fff",borderRadius:3,display:"flex",alignItems:"center",padding:"1px"}}>
+              <div style={{width:"80%",height:"100%",background:"#fff",borderRadius:1}}/>
+            </div>
+          </div>
+        </div>
+
+        <div style={{position:"absolute",top:10,left:"50%",transform:"translateX(-50%)",width:100,height:24,background:"#000",borderRadius:20,zIndex:30}}/>
+
+        <div style={{position:"relative",background:"#000",overflow:"hidden"}}>
+          <div style={{position:"relative",width:"100%",aspectRatio:"9/16",overflow:"hidden",background:"#0e0e14"}}>
+
+            {/* Story bar + header */}
+            <div style={{position:"absolute",top:0,left:0,right:0,zIndex:20,pointerEvents:"none"}}>
+              <div style={{display:"flex",gap:3,padding:"10px 10px 0"}}>
+                {[0,1].map(function(i) {
+                  return <div key={i} style={{flex:1,height:2.5,borderRadius:2,background:"rgba(255,255,255,0.22)",overflow:"hidden"}}><div style={{height:"100%",background:"rgba(255,255,255,0.9)",width:phase==="photo"?(i===0?"40%":"0%"):"100%",transition:"width 0.4s"}}/></div>;
+                })}
+              </div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 10px 0",pointerEvents:"all"}}>
+                <div style={{display:"flex",alignItems:"center",gap:7}}>
+                  <div style={{width:34,height:34,borderRadius:"50%",background:"#FFFC00",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                    <SnapGhost size={20}/>
+                  </div>
+                  <div>
+                    <div style={{fontSize:12,fontWeight:600,color:"#fff",lineHeight:1.1,textShadow:"0 1px 4px rgba(0,0,0,0.9)"}}>Snapchat</div>
+                    <div style={{fontSize:10,color:"rgba(255,255,255,0.6)"}}>Ad · Sponsored</div>
+                  </div>
+                </div>
+                <div style={{display:"flex",flexDirection:"column",gap:3,padding:4}}>
+                  {[0,1,2].map(function(i) { return <div key={i} style={{width:3.5,height:3.5,borderRadius:"50%",background:"rgba(255,255,255,0.8)"}}/>; })}
+                </div>
+              </div>
+            </div>
+
+            {/* Phase: cover photo */}
+            {phase === "photo" && (
+              <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column"}}>
+                <div style={{flex:1,position:"relative",overflow:"hidden"}}>
+                  <img src={PUZZLE_IMG} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top"}}/>
+                  <div style={{position:"absolute",inset:0,background:"linear-gradient(to bottom,transparent 45%,rgba(10,10,18,0.92) 100%)"}}/>
+                  <div style={{position:"absolute",bottom:0,left:0,right:0,padding:"0 16px 18px",textAlign:"center"}}>
+                    <div style={{fontSize:10,color:"rgba(255,255,255,0.55)",letterSpacing:2,textTransform:"uppercase",marginBottom:4}}>For</div>
+                    <div style={{fontSize:22,fontWeight:500,color:"#fff",marginBottom:2}}>Abhinav Gaiha</div>
+                    <div style={{fontSize:11,color:"rgba(255,255,255,0.45)"}}>from the team</div>
+                  </div>
+                </div>
+                <div style={{background:"rgba(10,10,18,0.97)",padding:"10px 12px",display:"flex",alignItems:"center",gap:10}}>
+                  <div style={{width:40,height:40,borderRadius:10,background:"#FFFC00",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                    <SnapGhost size={26}/>
+                  </div>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:12,fontWeight:600,color:"#fff"}}>Team Farewell</div>
+                    <div style={{display:"flex",alignItems:"center",gap:2,marginTop:1}}>
+                      {[0,1,2,3,4].map(function(i) { return <svg key={i} width="9" height="9" viewBox="0 0 10 10"><polygon points="5,1 6.2,3.8 9.5,4.1 7.1,6.2 7.9,9.5 5,7.8 2.1,9.5 2.9,6.2 0.5,4.1 3.8,3.8" fill="#FFFC00"/></svg>; })}
+                      <span style={{fontSize:9,color:"rgba(255,255,255,0.4)",marginLeft:2}}>13 Ratings</span>
+                    </div>
+                  </div>
+                  <button onClick={function() { setPhase("puzzle"); }} style={{background:"#fff",border:"none",borderRadius:20,padding:"7px 14px",fontSize:11,fontWeight:600,color:"#000",cursor:"pointer",flexShrink:0}}>Open Now</button>
+                </div>
+              </div>
+            )}
+
+            {/* Phase: puzzle */}
+            {phase === "puzzle" && (
+              <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",paddingTop:62,animation:"fadeUp 0.4s ease both"}}>
+                <div style={{padding:"5px 12px 3px",textAlign:"center",flexShrink:0}}>
+                  <div style={{fontSize:11,fontWeight:500,color:"#FFFC00"}}>For Abhinav Gaiha</div>
+                  <div style={{fontSize:9,color:"rgba(255,255,255,0.35)",marginTop:1}}>
+                    {complete ? "Puzzle complete! All messages unlocked." : nextSlot !== null ? ("Tap the glowing piece · "+(TOTAL - revealedCount)+" remaining") : ""}
+                  </div>
+                </div>
+
+                {/* Puzzle grid */}
+                <div style={{position:"relative",margin:"3px 12px 0",borderRadius:8,overflow:"hidden",border:"1px solid rgba(255,255,255,0.08)",flexShrink:0,aspectRatio:"4/3"}}>
+                  {/* Dim full image underneath, fades in on complete */}
+                  <img src={PUZZLE_IMG} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top",opacity:complete?1:0.08,transition:"opacity 1.2s ease"}}/>
+
+                  {Array.from({length: TOTAL}, function(_, slotIdx) {
+                    var col = slotIdx % COLS;
+                    var row = Math.floor(slotIdx / COLS);
+                    var isRevealed = revealedSet.has(slotIdx);
+                    var isNext = slotIdx === nextSlot && !complete;
+
+                    return (
+                      <div
+                        key={slotIdx}
+                        className={isNext ? "slot-next" : ""}
+                        onClick={function(e) { handleSlotClick(slotIdx, e); }}
+                        style={{
+                          position:"absolute",
+                          left:(col * pieceW)+"%",
+                          top:(row * pieceH)+"%",
+                          width:pieceW+"%",
+                          height:pieceH+"%",
+                          border: isRevealed ? "none" : isNext ? "1px solid rgba(255,252,0,0.4)" : "1px dashed rgba(255,255,255,0.08)",
+                          boxSizing:"border-box",
+                          cursor: isNext ? "pointer" : "default",
+                          overflow:"hidden",
+                          animation: isNext ? "pulse 1.8s ease infinite" : "none",
+                        }}
+                      >
+                        {isRevealed && (
+                          <div style={{
+                            position:"absolute",
+                            inset:0,
+                            backgroundImage:"url("+PUZZLE_IMG+")",
+                            backgroundSize:(COLS * 100)+"% "+(ROWS * 100)+"%",
+                            backgroundPosition: bgPos(slotIdx),
+                            backgroundRepeat:"no-repeat",
+                            animation:"popIn 0.35s ease both"
+                          }}/>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {revealedCount === 0 && (
+                    <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
+                      <div style={{fontSize:10,color:"rgba(255,255,255,0.3)",textAlign:"center",lineHeight:1.8}}>Tap the glowing square to start</div>
+                    </div>
+                  )}
+
+                  {complete && (
+                    <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                      <div style={{background:"rgba(10,10,18,0.82)",borderRadius:12,padding:"10px 20px",textAlign:"center",border:"1px solid rgba(255,252,0,0.4)",animation:"completePop 0.5s ease both"}}>
+                        <div style={{fontSize:20}}>✨</div>
+                        <div style={{fontSize:11,color:"#FFFC00",fontWeight:500,marginTop:2}}>Puzzle complete!</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Next piece preview */}
+                {nextSlot !== null && !complete && (
+                  <div style={{margin:"6px 12px 0",display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
+                    <div style={{width:30,height:30,borderRadius:5,overflow:"hidden",flexShrink:0,border:"1.5px solid #FFFC00",animation:"pulse 1.8s ease infinite"}}>
+                      <div style={{
+                        width:"100%",height:"100%",
+                        backgroundImage:"url("+PUZZLE_IMG+")",
+                        backgroundSize:(COLS*100)+"% "+(ROWS*100)+"%",
+                        backgroundPosition: bgPos(nextSlot),
+                        backgroundRepeat:"no-repeat"
+                      }}/>
+                    </div>
+                    <div style={{flex:1}}>
+                      <div style={{fontSize:10,color:"#FFFC00",fontWeight:500}}>Next piece</div>
+                      <div style={{fontSize:8.5,color:"rgba(255,255,255,0.35)",marginTop:1}}>Tap the glowing square to place it</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Message on piece reveal */}
+                {selectedMsg && !complete && (
+                  <div style={{margin:"6px 12px 0",padding:"8px 10px",background:"rgba(255,255,255,0.05)",borderRadius:10,border:"1px solid rgba(255,252,0,0.14)",animation:"popIn 0.3s ease both",flexShrink:0}}>
+                    <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
+                      <span style={{fontSize:13}}>{selectedMsg.emoji}</span>
+                      <span style={{fontSize:10,fontWeight:500,color:"#FFFC00"}}>{selectedMsg.from}</span>
+                    </div>
+                    <p style={{fontSize:9.5,lineHeight:1.55,color:"rgba(255,255,255,0.7)",margin:0}}>{selectedMsg.text}</p>
+                  </div>
+                )}
+
+                {/* All messages after complete */}
+                {complete && (
+                  <div style={{flex:1,overflowY:"auto",padding:"6px 12px 20px",display:"flex",flexDirection:"column",gap:5,animation:"fadeUp 0.5s ease both"}}>
+                    {teamPhoto && (
+                      <div style={{borderRadius:10,overflow:"hidden",marginBottom:2,border:"1px solid rgba(255,252,0,0.2)",animation:"completePop 0.6s ease both"}}>
+                        <img src={teamPhoto} style={{width:"100%",display:"block",objectFit:"cover",maxHeight:140}}/>
+                        <div style={{background:"rgba(255,252,0,0.05)",padding:"5px 10px",textAlign:"center"}}>
+                          <span style={{fontSize:9,color:"rgba(255,255,255,0.45)"}}>the team</span>
+                        </div>
+                      </div>
+                    )}
+                    {MESSAGES.map(function(msg, i) {
+                      var isSel = selectedMsg && selectedMsg.from === msg.from;
+                      return (
+                        <div key={i} onClick={function() { setSelectedMsg(msg); }}
+                          style={{padding:"7px 9px",background:isSel?"rgba(255,252,0,0.07)":"rgba(255,255,255,0.04)",borderRadius:9,border:isSel?"1px solid rgba(255,252,0,0.28)":"1px solid rgba(255,255,255,0.06)",cursor:"pointer"}}>
+                          <div style={{display:"flex",alignItems:"center",gap:5,marginBottom:2}}>
+                            <span style={{fontSize:12}}>{msg.emoji}</span>
+                            <span style={{fontSize:10,fontWeight:500,color:"#FFFC00"}}>{msg.from}</span>
+                          </div>
+                          <p style={{fontSize:9.5,lineHeight:1.5,color:"rgba(255,255,255,0.6)",margin:0}}>{msg.text}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div style={{background:"#000",padding:"8px 16px 6px",display:"flex",alignItems:"center",gap:10}}>
+          <div style={{width:32,height:32,borderRadius:"50%",background:"#1a1a1a",flexShrink:0,overflow:"hidden"}}>
+            <img src={PUZZLE_IMG} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+          </div>
+          <div style={{flex:1,background:"#1a1a1a",borderRadius:20,padding:"8px 14px"}}>
+            <span style={{fontSize:12,color:"rgba(255,255,255,0.3)"}}>Reply...</span>
+          </div>
+          <div style={{width:32,height:32,borderRadius:"50%",background:"#1a1a1a",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1v10M4 7l4 4 4-4M2 13h12" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </div>
+        </div>
+        <div style={{background:"#000",padding:"4px 0 10px",display:"flex",justifyContent:"center"}}>
+          <div style={{width:100,height:4,borderRadius:2,background:"rgba(255,255,255,0.18)"}}/>
+        </div>
+      </div>
+
+      <label style={{fontSize:12,color:"#666",cursor:"pointer",display:"flex",alignItems:"center",gap:6,padding:"6px 14px",border:"0.5px solid rgba(0,0,0,0.2)",borderRadius:20}}>
+        {teamPhoto ? "Photo loaded — click to replace" : "Upload team photo to use as puzzle"}
+        <input type="file" accept="image/*" style={{display:"none"}} onChange={handleFile}/>
+      </label>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(FarewellCard));
+</script>
+</body>
+</html>
